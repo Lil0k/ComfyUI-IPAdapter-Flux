@@ -164,12 +164,6 @@ class ApplyIPAdapterFluxAdvanced:
     CATEGORY = "InstantXNodes"
 
     def apply_ipadapter_flux_advanced(self, model, ipadapter_flux, image, weight_start, weight_end, steps, start_percent, end_percent):
-        # Clean up old processors if they exist
-        if hasattr(model.model, '_ip_attn_procs'):
-            for proc in model.model._ip_attn_procs.values():
-                proc.clear_memory()  # Add a new method for cleanup
-            del model.model._ip_attn_procs
-
         pil_image = image.numpy()[0] * 255.0
         pil_image = Image.fromarray(pil_image.astype(np.uint8))
         
@@ -183,10 +177,7 @@ class ApplyIPAdapterFluxAdvanced:
         is_patched = is_model_patched(model.model)
         bi = model.clone()
         FluxUpdateModules(bi, ipadapter_flux.ip_attn_procs, image_prompt_embeds, is_patched)
-        
-        # Store reference to processors for cleanup
-        bi.model._ip_attn_procs = ipadapter_flux.ip_attn_procs
-        
+
         return (bi,)
 
 NODE_CLASS_MAPPINGS = {
